@@ -70,6 +70,10 @@ The following policy grants the user access to the bucket `my-restricted-bucket`
 
 The workflow below filters `push` events for the `master` branch before mirroring to S3.
 
+The checkout fetches the full Git history (`fetch-depth: 0`), which can take longer and increase the amount of data stored in S3.
+It does not persist Git credentials in the checkout (`persist-credentials: false`).
+Mirroring a checkout is not a guarantee of full repository recovery: GitHub data such as issues and pull requests is not part of the checkout.
+
 ```yml
 name: Mirror repo to S3
 on:
@@ -81,6 +85,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: S3 Backup
         uses: peter-evans/s3-backup@v1
         env:
